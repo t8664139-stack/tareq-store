@@ -1,1 +1,62 @@
-
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAREQ STORE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Tahoma,Arial}
+header{text-align:center;padding:30px 12px;background:#171717;border-bottom:2px solid #c9a34d}
+h1{color:#e5bd63;margin:0}
+header p{color:#bbb}
+input{display:block;width:92%;margin:20px auto;padding:15px;border-radius:12px;border:1px solid #c9a34d;background:#202020;color:white;font-size:16px}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:10px}
+button{background:#242424;color:#e5bd63;border:1px solid #b18b3b;border-radius:20px;padding:10px 16px}
+h3{color:#e5bd63;padding:10px 15px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
+.card{background:#191919;border:1px solid #444;border-radius:15px;padding:14px;text-align:center}
+.icon{font-size:38px}
+.card h4{margin:10px 0}
+.card p{color:#aaa;font-size:12px;min-height:28px}
+.card a{display:block;background:#d3ad58;color:#111;padding:11px;border-radius:9px;text-decoration:none;font-weight:bold}
+footer{text-align:center;color:#aaa;padding:30px}
+</style>
+</head>
+<body>
+<header>
+<h1>👑 TAREQ STORE</h1>
+<p>فروشگاه اینترنتی طارق اپ استور آنلاین</p>
+</header>
+<input id="search" placeholder="🔍 جستجوی برنامه و بازی..." oninput="showApps()">
+<nav>
+<button onclick="filter('همه')">همه</button>
+<button onclick="filter('اندروید')">اندروید</button>
+<button onclick="filter('بازی')">بازی‌ها</button>
+<button onclick="filter('ویندوز')">ویندوز</button>
+</nav>
+<h3>⭐ برنامه‌های فروشگاه</h3>
+<div class="grid" id="apps"></div>
+<footer>👑 TAREQ STORE<br><br>ساخته شده توسط طارق</footer>
+<script>
+const data=[
+["WhatsApp","پیام‌رسان","اندروید","💬","https://www.whatsapp.com/android"],
+["Telegram","پیام‌رسان","اندروید","✈️","https://telegram.org/android"],
+["Firefox","مرورگر اینترنت","اندروید","🦊","https://www.mozilla.org/firefox/"],
+["VLC","پخش‌کننده ویدئو","اندروید","🎬","https://www.videolan.org/vlc/"],
+["GIMP","ویرایش عکس","ویندوز","🎨","https://www.gimp.org/downloads/"],
+["Blender","طراحی سه‌بعدی","ویندوز","🧊","https://www.blender.org/download/"],
+["0 A.D.","بازی استراتژی","بازی","🎮","https://play0ad.com/download/"],
+["SuperTuxKart","بازی مسابقه‌ای","بازی","🏎️","https://supertuxkart.net/Download"]
+];
+let category="همه";
+function filter(c){category=c;showApps()}
+function showApps(){
+let q=document.getElementById("search").value.toLowerCase();
+let result=data.filter(a=>(category==="همه"||a[2]===category)&&(a[0].toLowerCase().includes(q)||a[1].toLowerCase().includes(q)));
+document.getElementById("apps").innerHTML=result.map(a=>`<div class="card"><div class="icon">${a[3]}</div><h4>${a[0]}</h4><p>${a[1]}</p><a href="${a[4]}" target="_blank" rel="noopener">مشاهده و دانلود</a></div>`).join("")||"موردی پیدا نشد";
+}
+showApps();
+</script>
+</body>
+</html>

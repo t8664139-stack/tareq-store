@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -6,57 +7,125 @@
 <title>TAREQ STORE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Tahoma,Arial}
-header{text-align:center;padding:30px 12px;background:#171717;border-bottom:2px solid #c9a34d}
-h1{color:#e5bd63;margin:0}
-header p{color:#bbb}
-input{display:block;width:92%;margin:20px auto;padding:15px;border-radius:12px;border:1px solid #c9a34d;background:#202020;color:white;font-size:16px}
-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:10px}
-button{background:#242424;color:#e5bd63;border:1px solid #b18b3b;border-radius:20px;padding:10px 16px}
-h3{color:#e5bd63;padding:10px 15px}
+body{margin:0;background:#090909;color:#fff;font-family:Tahoma,Arial}
+header{background:#151515;text-align:center;padding:25px 10px;border-bottom:2px solid #c9a34d}
+h1{color:#e8bd59;margin:0;font-size:27px}
+header p{color:#aaa;font-size:12px}
+.search{padding:15px}
+input{width:100%;padding:14px;border:1px solid #bd963e;border-radius:12px;background:#202020;color:white;font-size:15px}
+nav{display:flex;gap:8px;overflow-x:auto;padding:5px 12px 15px}
+button{white-space:nowrap;background:#222;color:#e8bd59;border:1px solid #98762f;padding:10px 15px;border-radius:20px}
+h3{padding:0 15px;color:#e8bd59}
+.status{padding:5px 15px;color:#aaa;font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
-.card{background:#191919;border:1px solid #444;border-radius:15px;padding:14px;text-align:center}
-.icon{font-size:38px}
-.card h4{margin:10px 0}
-.card p{color:#aaa;font-size:12px;min-height:28px}
-.card a{display:block;background:#d3ad58;color:#111;padding:11px;border-radius:9px;text-decoration:none;font-weight:bold}
-footer{text-align:center;color:#aaa;padding:30px}
+.card{background:#191919;border:1px solid #393939;border-radius:15px;padding:12px;text-align:center;min-width:0}
+.appicon{width:62px;height:62px;border-radius:15px;background:#292929;margin:auto;display:grid;place-items:center;font-size:29px}
+.card h4{font-size:13px;overflow-wrap:anywhere}
+.card p{font-size:11px;color:#aaa;min-height:28px}
+.card a{display:block;background:#c9a34d;color:#111;text-decoration:none;padding:10px;border-radius:9px;font-weight:bold;font-size:12px}
+footer{text-align:center;padding:25px;color:#aaa;font-size:12px}
 </style>
 </head>
 <body>
 <header>
 <h1>👑 TAREQ STORE</h1>
-<p>فروشگاه اینترنتی طارق اپ استور آنلاین</p>
+<p>فروشگاه اینترنتی طارق | دنیای برنامه‌ها</p>
 </header>
-<input id="search" placeholder="🔍 جستجوی برنامه و بازی..." oninput="showApps()">
+
+<div class="search">
+<input id="search" placeholder="🔍 جستجوی برنامه..." oninput="render()">
+</div>
+
 <nav>
-<button onclick="filter('همه')">همه</button>
-<button onclick="filter('اندروید')">اندروید</button>
-<button onclick="filter('بازی')">بازی‌ها</button>
-<button onclick="filter('ویندوز')">ویندوز</button>
+<button onclick="setCategory('همه')">همه</button>
+<button onclick="setCategory('بازی')">بازی‌ها</button>
+<button onclick="setCategory('ابزار')">ابزارها</button>
+<button onclick="setCategory('اینترنت')">اینترنت</button>
 </nav>
-<h3>⭐ برنامه‌های فروشگاه</h3>
+
+<h3>⭐ برنامه‌های آنلاین</h3>
+<div class="status" id="status">در حال دریافت برنامه‌ها...</div>
 <div class="grid" id="apps"></div>
-<footer>👑 TAREQ STORE<br><br>ساخته شده توسط طارق</footer>
+
+<footer>
+👑 TAREQ STORE
+<p>منبع اطلاعات: F-Droid</p>
+<p>ساخته شده توسط طارق</p>
+</footer>
+
 <script>
-const data=[
-["WhatsApp","پیام‌رسان","اندروید","💬","https://www.whatsapp.com/android"],
-["Telegram","پیام‌رسان","اندروید","✈️","https://telegram.org/android"],
-["Firefox","مرورگر اینترنت","اندروید","🦊","https://www.mozilla.org/firefox/"],
-["VLC","پخش‌کننده ویدئو","اندروید","🎬","https://www.videolan.org/vlc/"],
-["GIMP","ویرایش عکس","ویندوز","🎨","https://www.gimp.org/downloads/"],
-["Blender","طراحی سه‌بعدی","ویندوز","🧊","https://www.blender.org/download/"],
-["0 A.D.","بازی استراتژی","بازی","🎮","https://play0ad.com/download/"],
-["SuperTuxKart","بازی مسابقه‌ای","بازی","🏎️","https://supertuxkart.net/Download"]
-];
+const INDEX_URL="https://f-droid.org/repo/index-v2.json";
+let allApps=[];
 let category="همه";
-function filter(c){category=c;showApps()}
-function showApps(){
-let q=document.getElementById("search").value.toLowerCase();
-let result=data.filter(a=>(category==="همه"||a[2]===category)&&(a[0].toLowerCase().includes(q)||a[1].toLowerCase().includes(q)));
-document.getElementById("apps").innerHTML=result.map(a=>`<div class="card"><div class="icon">${a[3]}</div><h4>${a[0]}</h4><p>${a[1]}</p><a href="${a[4]}" target="_blank" rel="noopener">مشاهده و دانلود</a></div>`).join("")||"موردی پیدا نشد";
+
+function setCategory(c){
+category=c;
+render();
 }
-showApps();
+
+function getText(value){
+if(!value)return "";
+if(typeof value==="string")return value;
+return value["en-US"]||Object.values(value)[0]||"";
+}
+
+function render(){
+const q=document.getElementById("search").value.trim().toLowerCase();
+const list=allApps.filter(a=>{
+const matchCategory=category==="همه"||a.category===category;
+const matchSearch=(a.name+" "+a.summary).toLowerCase().includes(q);
+return matchCategory&&matchSearch;
+}).slice(0,100);
+
+document.getElementById("apps").innerHTML=list.map(a=>`
+<div class="card">
+<div class="appicon">${a.icon||"📱"}</div>
+<h4>${escapeHTML(a.name)}</h4>
+<p>${escapeHTML(a.summary||"برنامه اندروید")}</p>
+<a href="${a.url}" target="_blank" rel="noopener">مشاهده در F-Droid</a>
+</div>`).join("")||"برنامه‌ای پیدا نشد.";
+}
+
+function escapeHTML(s){
+return String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+async function loadApps(){
+const status=document.getElementById("status");
+try{
+const response=await fetch(INDEX_URL);
+if(!response.ok)throw new Error("خطای دریافت اطلاعات");
+const data=await response.json();
+const packages=data.packages||{};
+allApps=Object.entries(packages).map(([id,item])=>{
+const name=getText(item.name)||id;
+const summary=getText(item.summary);
+const categories=item.categories||[];
+const c=categories.join(" ").toLowerCase();
+let cat="ابزار";
+if(c.includes("game"))cat="بازی";
+else if(c.includes("internet")||c.includes("communication"))cat="اینترنت";
+return {
+name:name,
+summary:summary,
+category:cat,
+icon:"📱",
+url:"https://f-droid.org/packages/"+encodeURIComponent(id)+"/"
+};
+}).sort((a,b)=>a.name.localeCompare(b.name));
+
+status.textContent="تعداد برنامه‌های دریافت‌شده: "+allApps.length;
+render();
+}catch(error){
+status.textContent="دریافت خودکار انجام نشد. اتصال اینترنت را بررسی کن.";
+document.getElementById("apps").innerHTML=
+'<div style="padding:15px;color:#aaa">فعلاً اطلاعات آنلاین در دسترس نیست. کمی بعد دوباره امتحان کن.</div>';
+}
+}
+
+loadApps();
 </script>
 </body>
 </html>

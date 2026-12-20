@@ -7,125 +7,173 @@
 <title>TAREQ STORE</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:#fff;font-family:Tahoma,Arial}
-header{background:#151515;text-align:center;padding:25px 10px;border-bottom:2px solid #c9a34d}
-h1{color:#e8bd59;margin:0;font-size:27px}
-header p{color:#aaa;font-size:12px}
-.search{padding:15px}
-input{width:100%;padding:14px;border:1px solid #bd963e;border-radius:12px;background:#202020;color:white;font-size:15px}
-nav{display:flex;gap:8px;overflow-x:auto;padding:5px 12px 15px}
-button{white-space:nowrap;background:#222;color:#e8bd59;border:1px solid #98762f;padding:10px 15px;border-radius:20px}
-h3{padding:0 15px;color:#e8bd59}
-.status{padding:5px 15px;color:#aaa;font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px}
-.card{background:#191919;border:1px solid #393939;border-radius:15px;padding:12px;text-align:center;min-width:0}
-.appicon{width:62px;height:62px;border-radius:15px;background:#292929;margin:auto;display:grid;place-items:center;font-size:29px}
-.card h4{font-size:13px;overflow-wrap:anywhere}
-.card p{font-size:11px;color:#aaa;min-height:28px}
-.card a{display:block;background:#c9a34d;color:#111;text-decoration:none;padding:10px;border-radius:9px;font-weight:bold;font-size:12px}
-footer{text-align:center;padding:25px;color:#aaa;font-size:12px}
+body{
+ margin:0;background:#090909;color:#fff;
+ font-family:Tahoma,Arial,sans-serif
+}
+header{
+ text-align:center;padding:25px 12px;
+ background:linear-gradient(135deg,#171717,#332400);
+ border-bottom:2px solid #d5a500
+}
+.logo{font-size:38px}
+h1{color:#f4c430;margin:8px}
+header p{color:#ccc;font-size:13px}
+main{max-width:850px;margin:auto;padding:15px}
+input{
+ width:100%;padding:15px;border-radius:12px;
+ border:1px solid #b58b16;background:#181818;
+ color:white;font-size:16px;outline:none
+}
+.categories{
+ display:flex;gap:8px;overflow:auto;
+ margin:14px 0;padding-bottom:8px
+}
+.categories button{
+ white-space:nowrap;background:#202020;
+ border:1px solid #94721a;color:#f5cf48;
+ padding:10px 16px;border-radius:20px
+}
+.categories button.active{
+ background:#b68a00;color:#000
+}
+h2{font-size:18px;color:#f4c430}
+#status{color:#bbb;text-align:center;padding:18px}
+#apps{display:grid;grid-template-columns:1fr;gap:10px}
+.app{
+ display:flex;gap:12px;align-items:center;
+ padding:13px;background:#171717;
+ border:1px solid #34302a;border-radius:13px
+}
+.app img{
+ width:58px;height:58px;border-radius:12px;
+ background:#292929;object-fit:cover
+}
+.info{flex:1;min-width:0}
+.info h3{font-size:14px;margin:0 0 7px;color:#f4c430}
+.info p{font-size:12px;color:#bbb;margin:0;line-height:1.8}
+.app a{
+ display:inline-block;margin-top:8px;
+ background:#d5a500;color:#111;
+ padding:7px 12px;border-radius:8px;
+ text-decoration:none;font-size:12px
+}
+footer{text-align:center;color:#888;padding:25px;font-size:12px}
 </style>
 </head>
 <body>
 <header>
-<h1>👑 TAREQ STORE</h1>
-<p>فروشگاه اینترنتی طارق | دنیای برنامه‌ها</p>
+ <div class="logo">👑</div>
+ <h1>TAREQ STORE</h1>
+ <p>فروشگاه اینترنتی طارق | دنیای برنامه ها</p>
 </header>
 
-<div class="search">
-<input id="search" placeholder="🔍 جستجوی برنامه..." oninput="render()">
-</div>
+<main>
+ <input id="search" placeholder="نام برنامه را جستجو کن..." autocomplete="off">
 
-<nav>
-<button onclick="setCategory('همه')">همه</button>
-<button onclick="setCategory('بازی')">بازی‌ها</button>
-<button onclick="setCategory('ابزار')">ابزارها</button>
-<button onclick="setCategory('اینترنت')">اینترنت</button>
-</nav>
+ <div class="categories">
+  <button class="active" data-q="">همه</button>
+  <button data-q="game">بازی</button>
+  <button data-q="tools">ابزار</button>
+  <button data-q="internet">اینترنت</button>
+ </div>
 
-<h3>⭐ برنامه‌های آنلاین</h3>
-<div class="status" id="status">در حال دریافت برنامه‌ها...</div>
-<div class="grid" id="apps"></div>
+ <h2>📱 برنامه های فروشگاه</h2>
+ <div id="status">برای دیدن برنامه ها جستجو کن.</div>
+ <div id="apps"></div>
+</main>
 
 <footer>
-👑 TAREQ STORE
-<p>منبع اطلاعات: F-Droid</p>
-<p>ساخته شده توسط طارق</p>
+ TAREQ STORE<br>
+ ساخته شده توسط طارق 👑<br>
+ منبع اطلاعات: F-Droid
 </footer>
 
 <script>
-const INDEX_URL="https://f-droid.org/repo/index-v2.json";
-let allApps=[];
-let category="همه";
+const search = document.getElementById("search");
+const apps = document.getElementById("apps");
+const statusBox = document.getElementById("status");
+const buttons = document.querySelectorAll(".categories button");
 
-function setCategory(c){
-category=c;
-render();
+let timer;
+let currentQuery = "";
+let selectedCategory = "";
+
+async function loadApps(query){
+ currentQuery = query;
+ if(!query.trim()){
+  apps.innerHTML="";
+  statusBox.textContent="برای دیدن برنامه ها جستجو کن.";
+  return;
+ }
+
+ statusBox.textContent="در حال جستجوی برنامه ها...";
+ apps.innerHTML="";
+
+ try{
+  const url="https://search.f-droid.org/api/search_apps?q="+encodeURIComponent(query);
+  const response=await fetch(url);
+  if(!response.ok) throw new Error("Network error");
+
+  const data=await response.json();
+  if(currentQuery!==query) return;
+
+  const list=data.apps||[];
+  if(!list.length){
+   statusBox.textContent="برنامه ای پیدا نشد.";
+   return;
+  }
+
+  statusBox.textContent=list.length+" برنامه پیدا شد.";
+
+  list.forEach(app=>{
+   const card=document.createElement("article");
+   card.className="app";
+
+   const img=document.createElement("img");
+   img.src=app.icon||"";
+   img.alt="";
+   img.loading="lazy";
+
+   const info=document.createElement("div");
+   info.className="info";
+
+   const name=document.createElement("h3");
+   name.textContent=app.name||"برنامه بدون نام";
+
+   const description=document.createElement("p");
+   description.textContent=app.summary||"توضیحی ثبت نشده است.";
+
+   const link=document.createElement("a");
+   link.href=app.url;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   link.textContent="مشاهده و دریافت";
+
+   info.append(name,description,link);
+   card.append(img,info);
+   apps.appendChild(card);
+  });
+ }catch(error){
+  statusBox.textContent="دریافت اطلاعات ناموفق بود. دوباره تلاش کن.";
+ }
 }
 
-function getText(value){
-if(!value)return "";
-if(typeof value==="string")return value;
-return value["en-US"]||Object.values(value)[0]||"";
-}
+search.addEventListener("input",()=>{
+ clearTimeout(timer);
+ timer=setTimeout(()=>loadApps(search.value),500);
+});
 
-function render(){
-const q=document.getElementById("search").value.trim().toLowerCase();
-const list=allApps.filter(a=>{
-const matchCategory=category==="همه"||a.category===category;
-const matchSearch=(a.name+" "+a.summary).toLowerCase().includes(q);
-return matchCategory&&matchSearch;
-}).slice(0,100);
+buttons.forEach(button=>{
+ button.addEventListener("click",()=>{
+  buttons.forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
 
-document.getElementById("apps").innerHTML=list.map(a=>`
-<div class="card">
-<div class="appicon">${a.icon||"📱"}</div>
-<h4>${escapeHTML(a.name)}</h4>
-<p>${escapeHTML(a.summary||"برنامه اندروید")}</p>
-<a href="${a.url}" target="_blank" rel="noopener">مشاهده در F-Droid</a>
-</div>`).join("")||"برنامه‌ای پیدا نشد.";
-}
-
-function escapeHTML(s){
-return String(s).replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
-}
-
-async function loadApps(){
-const status=document.getElementById("status");
-try{
-const response=await fetch(INDEX_URL);
-if(!response.ok)throw new Error("خطای دریافت اطلاعات");
-const data=await response.json();
-const packages=data.packages||{};
-allApps=Object.entries(packages).map(([id,item])=>{
-const name=getText(item.name)||id;
-const summary=getText(item.summary);
-const categories=item.categories||[];
-const c=categories.join(" ").toLowerCase();
-let cat="ابزار";
-if(c.includes("game"))cat="بازی";
-else if(c.includes("internet")||c.includes("communication"))cat="اینترنت";
-return {
-name:name,
-summary:summary,
-category:cat,
-icon:"📱",
-url:"https://f-droid.org/packages/"+encodeURIComponent(id)+"/"
-};
-}).sort((a,b)=>a.name.localeCompare(b.name));
-
-status.textContent="تعداد برنامه‌های دریافت‌شده: "+allApps.length;
-render();
-}catch(error){
-status.textContent="دریافت خودکار انجام نشد. اتصال اینترنت را بررسی کن.";
-document.getElementById("apps").innerHTML=
-'<div style="padding:15px;color:#aaa">فعلاً اطلاعات آنلاین در دسترس نیست. کمی بعد دوباره امتحان کن.</div>';
-}
-}
-
-loadApps();
+  const query=button.dataset.q;
+  search.value=query;
+  loadApps(query);
+ });
+});
 </script>
 </body>
 </html>
